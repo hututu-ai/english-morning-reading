@@ -9,3 +9,4 @@ audio 引用整词或整句音频。phrases 是意群和中文释义的二元数
 Kokoro 默认英式女声 bf_emma，备课时一次性生成并缓存，使用同口音的独立音素录音。若需美音，用 --voice af_heart 并换用相应真人音库。句内保留语流，跟读留白放在句末。短词合成质量需要抽查，尤其是词尾和重音。授权的教材音频可直接覆盖合成。参考 https://huggingface.co/hexgrad/Kokoro-82M 和 https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md 。
 
 格式见 assets/example.json。一个词的 at 索引不可重叠；发音未说明的字母保留原样。检测顺序固定，点击新一轮后才重排。浅青柠 #c7e97a 只高亮当前内容，鲜绿 #84cc16 用于小进度标记。中文使用思源黑体或平台黑体，英文使用 Space Grotesk 或系统后备字体。
+小批量配音可通过 Kokoro 官方演示页 https://huggingface.co/spaces/hexgrad/Kokoro-TTS 完成。公开示例词句逐段选择 Emma 与 CPU，点 Generate 并下载 WAV。将音频路径写入 audio 和 numbers，再运行构建器。真人音素仍以单独的 clip 提供。assets/example-audio 内含官方演示生成的七段 Emma 范读及报号，示例课可直接断网构建。
