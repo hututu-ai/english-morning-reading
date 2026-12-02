@@ -29,26 +29,58 @@ footer {justify-content:space-between}label {font-size:.95rem}details {margin-to
 .row .index {font-family:var(--mono);color:#606060;font-size:.62em;flex-shrink:0}
 small {color:#444} [hidden] {display:none!important}
 @media(max-width:650px){.board{grid-template-columns:1fr}header{align-items:start}.stage{min-height:32vh}button,select{padding:7px 10px}}
+
+.stress {color:#973b28}
+.token {color:#6a6a6a}.token.read {color:#111}.token.key {color:#963b2c}.token.active {color:#111}
+#jump {max-width:min(38vw,280px);min-height:36px;font-size:14px}
+.target {font-size:clamp(17px,2vw,27px);font-weight:600}.pos {font:italic .78em Georgia,serif;color:#665c55;margin-left:.5em}
+#boardTools {display:flex;flex-wrap:wrap;align-items:center;gap:.45em;margin-top:12px}
+#boardTools button{font-size:.9rem;min-height:38px;padding:5px 12px}
+#elapsed,#dictInfo {font-family:var(--mono);font-variant-numeric:tabular-nums}
+#dictMeter {width:min(100%,640px);height:14px;accent-color:#739936}
+.board {align-items:stretch}.row {margin:0;background:white;color:#111;min-width:0}
+.row strong {display:block;font-family:var(--display);overflow-wrap:anywhere}.measure {position:fixed;visibility:hidden;pointer-events:none;top:0;left:0}
+.overview {grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:3px}
+.overview .row {font-size:calc(clamp(15px,1.25vw,21px)*var(--size));padding:4px;min-height:32px}
+.overview .row {gap:6px}.overview .row strong {display:inline;margin-inline-start:.45em}
+@media(min-width:950px){body.overview-mode main {padding:18px 24px;margin-block:8px}body.overview-mode .stage {padding-block:5px}}
+.stage.board-stage {padding-block:12px;min-height:0;align-items:stretch}
+#largeCard {width:min(90vw,900px);border:2px solid black;border-radius:6px;box-shadow:5px 5px black;padding:clamp(18px,3vw,44px)}
+#largeCard::backdrop {background:#0007}#largeCard .tools {justify-content:center}
+#largeText {text-align:center;padding:1.3em 0;font-size:calc(clamp(30px,4vw,72px)*var(--size));overflow-wrap:anywhere}
+#largeText strong {display:block;color:#354f06;font-family:var(--display)}
+#credits {white-space:pre-line;overflow-wrap:anywhere;font-size:.85rem;color:#555;line-height:1.5}
 </style></head><body>
 <header><div><div class="brand">图图英语早读台</div><h1 id="title"></h1></div><nav aria-label="课堂模式" id="modes"></nav></header>
-<main><div class="meta"><b id="section"></b><span class="count" id="count"></span></div><div class="stage" id="stage"></div></main>
+<main><div class="meta"><b id="section"></b><span class="tools"><select id="jump" aria-label="跳到指定词句或题号"></select><span class="count" id="count"></span></span></div><div id="boardTools" hidden><span id="elapsed"></span><button id="view">全览</button><button id="showAll">显示全部</button><button id="hideAll">隐藏全部</button><button id="zoom" aria-pressed="false">单题放大</button></div><div class="stage" id="stage"></div></main>
 <footer><div class="tools"><button id="prev">上一项</button><button id="play" class="primary"></button><button id="next">下一项</button><button id="hint">提示</button></div><button id="full">全屏</button></footer>
 <div id="message" role="status"></div>
 <details><summary>教师设置</summary><div class="tools">
 <label>投屏字号 <input id="size" type="range" min="75" max="155" step="5" value="100"></label>
 <label><input type="checkbox" id="continuous">连续跟读</label>
+<label>听写要求 <select id="task"><option value="english">写英文</option><option value="both">写英文和中文意思</option></select></label>
+<label>范读速度 <select id="speed"><option>0.8</option><option selected>1</option><option>1.2</option></select> 倍</label>
 <label>每题 <select id="reps"><option>1</option><option>2</option><option selected>3</option></select> 遍</label>
 <label>书写 <select id="seconds"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select> 秒</label>
 <button id="shuffle">打乱并开始新一轮</button>
 <label id="deviceBox" hidden><input type="checkbox" id="device">预览时使用本机英语语音</label>
-</div></details>
+</div><div id="credits"></div></details>
+<dialog id="largeCard"><div class="meta"><b>单题讲评</b><span id="largeCount"></span></div><div id="largeText"></div><div class="tools"><button id="largePrev">上一题</button><button id="largeToggle">揭示答案</button><button id="largeNext">下一题</button><button id="largeClose">返回列表</button></div></dialog>
 <script type="application/json" id="lesson">__LESSON_JSON__</script>
 <script>
 'use strict';
 const lesson=JSON.parse(document.getElementById('lesson').textContent);
 const el=id=>document.getElementById(id);
 const modes=['跟读','听写','默写','答案'];
-const PAGE=8;
+let pageStarts=[0], overview=false, zoom=false, largeIndex=0;
+let elapsedMs=0, startedAt=null;
+let boardKey='', jumpMode=-1;
+const byId=new Map(lesson.items.map(item=>[item.id,item]));
+function updateClock(){
+  if(mode!==2)return;
+  const secs=Math.floor((elapsedMs+(startedAt===null?0:performance.now()-startedAt))/1000);
+  el('elapsed').textContent='已用 '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');
+}
 let mode=0, itemIndex=0, question=0, page=0, hint=false, group=-1, token=-1;
 let revealed=new Set(), round=lesson.items.filter(x=>x.quiz!==false);
 let epoch=0, running=false, paused=false, audio=null, utterance=null, phase='';
@@ -86,11 +118,12 @@ async function sound(key,words,id,onTime){
   if(key){
     const a=new Audio(lesson.media[key]);
     audio=a;
+    a.playbackRate=Number(el('speed').value);
     await a.play();
     while(!a.ended){
       await gate(id);
       if(a.error)throw new Error('音频读取失败，请重听或更换素材。');
-      if(onTime)onTime(a.currentTime);
+      if(onTime)onTime(a.currentTime,a.duration);
       await sleep(30);
     }
     await gate(id); audio=null;
@@ -100,7 +133,7 @@ async function sound(key,words,id,onTime){
     voice.lang=lesson.accent||'en-GB';
     const voices=speechSynthesis.getVoices();
     voice.voice=voices.find(v=>v.lang.toLowerCase().replace('_','-')===voice.lang.toLowerCase())||null;
-    voice.rate=.94;
+    voice.rate=.94*Number(el('speed').value);
     let done=false,failed=false;
     voice.onend=()=>{done=true;};
     voice.onerror=()=>{failed=true;};
@@ -116,40 +149,54 @@ function showPhase(text){
 function updateButtons(){
   el('play').textContent=mode===3?(allVisible()?'收起本页':'揭示本页'):mode===2?'对答案':running?(paused?'继续':'暂停'):mode===1?'开始听写':'开始跟读';
 }
-function visibleRows(){return round.slice(page*PAGE,(page+1)*PAGE);}
+function firstRow(){return mode===3&&overview?0:pageStarts[page]||0;}
+function visibleRows(){return mode===3&&overview?round:round.slice(firstRow(),pageStarts[page+1]??round.length);}
 function allVisible(){return visibleRows().length>0&&visibleRows().every(x=>revealed.has(x.id));}
 function wordCard(entry){
   const stage=el('stage');
   const concealed=entry.kind==='transfer'&&!hint;
   const groups=entry.groups||[];
-  const word=element('div',entry.kind==='sentence'?'sentence':'word');
+  const isText=entry.kind==='sentence'||entry.kind==='phrase';
+  const word=element('div',isText?'sentence':'word');
   word.lang=lesson.accent||'en-GB';
   const syllableEnds=new Set();
   let offset=0;
   for(const part of (entry.syllables||[]).slice(0,-1)){offset+=part.length;syllableEnds.add(offset);}
-  if(entry.kind==='sentence'){
+  if(!concealed&&entry.target){
+    const target=byId.get(entry.target);
+    if(target)stage.append(element('div','target',target.en+'  '+(target.pos||'')+'  '+target.zh));
+  }
+  function wordToken(w,i){
+    const span=element('span','token',w);
+    if(entry.emphasis?.includes(i))span.classList.add('key');
+    if(token===i)span.classList.add('active');
+    if(token>i)span.classList.add('read');
+    return span;
+  }
+  if(isText){
     if(entry.phrases?.length){
       word.classList.add('chunks');let pos=0;
       for(const [english,chinese] of entry.phrases){
         const chunk=element('span');const line=element('span');
-        english.split(/\s+/).forEach((w,i)=>{if(i)line.append(' ');line.append(element('span',pos++===token?'active':'',w));});
+        english.split(/\s+/).forEach((w,i)=>{if(i)line.append(' ');line.append(wordToken(w,pos++));});
         chunk.append(line,element('small','',chinese));word.append(chunk);
       }
     }else{
-      entry.en.split(/\s+/).forEach((w,i)=>{if(i)word.append(' ');word.append(element('span',i===token?'active':'',w));});
+      entry.en.split(/\s+/).forEach((w,i)=>{if(i)word.append(' ');word.append(wordToken(w,i));});
     }
   }else{
+    let syllable=0;
     Array.from(entry.en).forEach((c,i)=>{
-      if(!concealed&&syllableEnds.has(i))word.append('·');
+      if(!concealed&&syllableEnds.has(i)){word.append('·');syllable++;}
       const span=element('span','',c);
-      if(!concealed&&groups[group]?.at.includes(i))span.classList.add('active');
+      if(!concealed&&(groups[group]?.at.includes(i)||(entry.syllableCues&&token===syllable)))span.classList.add('active');
       if(!concealed&&entry.stress?.includes(i))span.classList.add('stress');
       word.append(span);
     });
   }
   stage.append(word);
   if(concealed){stage.append(element('div','translation','先自己试读'));return;}
-  stage.append(element('div','translation',entry.zh));
+  stage.append(element('div','translation',(entry.pos&&entry.pos!=='句子'?entry.pos+'  ':'')+entry.zh));
   if(groups.length){
     const bar=element('div','groups');
     groups.forEach((g,i)=>{
@@ -169,37 +216,95 @@ function wordCard(entry){
   }
   if(entry.note)stage.append(element('small','',entry.note));
 }
+function boardRow(q,index,measure=false){
+  const answer=mode===3;
+  const row=element(answer&&!measure?'button':'div','row');
+  row.append(element('span','index',String(index+1).padStart(2,'0')));
+  const text=element('span','',q.zh);
+  if(q.pos)text.append(element('i','pos',q.pos));
+  if(answer&&(measure||revealed.has(q.id)))text.append(element('strong','',q.en));
+  row.append(text);
+  if(answer&&!measure){
+    row.setAttribute('aria-expanded',String(revealed.has(q.id)));
+    row.onclick=()=>{if(zoom){openLarge(index);return;}toggleOne(q);render();};
+  }
+  return row;
+}
+function toggleOne(q){if(revealed.has(q.id))revealed.delete(q.id);else revealed.add(q.id);}
+function paginate(width){
+  const key=[width,innerHeight,mode,el('size').value,round.map(q=>q.id).join('|')].join('/');
+  if(key===boardKey)return;
+  const anchor=firstRow();
+  const probe=element('div','board measure');probe.style.width=width+'px';
+  round.forEach((q,i)=>probe.append(boardRow(q,i,true)));document.body.append(probe);
+  const cols=getComputedStyle(probe).gridTemplateColumns.split(' ').length;
+  const gap=parseFloat(getComputedStyle(probe).rowGap)||0;
+  const available=Math.max(110,innerHeight-projectedTop()-el('play').offsetHeight-80);
+  pageStarts=[0];let used=0;
+  for(let i=0;i<round.length;i+=cols){
+    const height=Math.max(...Array.from(probe.children).slice(i,i+cols).map(row=>row.getBoundingClientRect().height));
+    if(used&&used+gap+height>available){pageStarts.push(i);used=0;}
+    used+=height+(used?gap:0);
+  }
+  probe.remove();boardKey=key;page=pageFor(anchor);
+}
+function projectedTop(){return el('stage').getBoundingClientRect().top+window.scrollY+24;}
+function pageFor(index){let p=0;while(p+1<pageStarts.length&&pageStarts[p+1]<=index)p++;return p;}
+function showLarge(){
+  const q=round[largeIndex],on=revealed.has(q.id);
+  el('largeCount').textContent=(largeIndex+1)+' / '+round.length;
+  el('largeText').replaceChildren(element('div','',q.zh));
+  if(q.pos)el('largeText').append(element('small','pos',q.pos));
+  if(on)el('largeText').append(element('strong','',q.en));
+  el('largeToggle').textContent=on?'收起答案':'揭示答案';
+  el('largePrev').disabled=largeIndex===0;el('largeNext').disabled=largeIndex===round.length-1;
+}
+function openLarge(i){largeIndex=i;showLarge();el('largeCard').showModal();}
+function setDictProgress(pass,remaining,fraction){
+  el('dictInfo').textContent='第 '+pass+' / '+el('reps').value+' 遍  ·  '+(remaining===null?'预留书写 ':'书写剩余 ')+(remaining??el('seconds').value)+' 秒';
+  el('dictMeter').value=Math.max(0,Math.min(1,fraction));
+}
 function render(){
   const stage=el('stage');stage.replaceChildren();
+  stage.classList.toggle('board-stage',mode>=2);
+  document.body.classList.toggle('overview-mode',mode===3&&overview);
   [...el('modes').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===i)));
+  el('boardTools').hidden=mode<2;el('elapsed').hidden=mode!==2;
+  for(const id of ['view','showAll','hideAll','zoom'])el(id).hidden=mode!==3;
+  el('view').textContent=overview?'分页大字':'全览';
+  el('zoom').setAttribute('aria-pressed',String(zoom));
   let total=1,index=0,section='';
   if(mode===0){
     const e=lesson.items[itemIndex];wordCard(e);index=itemIndex;total=lesson.items.length;
-    section=e.kind==='transfer'?'独立试读':e.kind==='sentence'?'句子跟读':'拼读与合读';
+    section=e.kind==='transfer'?'独立试读':e.kind==='sentence'?'句子跟读':e.kind==='phrase'?'短语跟读':'拼读与合读';
   }else if(mode===1){
     total=round.length;index=question;section='听音写词句';
-    stage.append(element('div','word','第 '+(question+1)+' 题'),element('div','translation','听录音，在纸上写英文'));
+    stage.append(element('div','word','第 '+(question+1)+' 题'),element('div','translation',el('task').value==='both'?'写出英文，并写中文意思':'听录音，在纸上写英文'));
+    const info=element('div');info.id='dictInfo';const meter=element('progress');meter.max=1;meter.id='dictMeter';meter.setAttribute('aria-label','本题进度');
+    stage.append(info,meter);setDictProgress(0,null,0);
   }else{
-    total=Math.ceil(round.length/PAGE);index=page;section=mode===2?'看中文，写英文':'按本轮题号订正';
-    const board=element('div','board');
-    visibleRows().forEach((q,i)=>{
-      const row=element(mode===2?'div':'button','row');
-      row.append(element('span','index',String(page*PAGE+i+1).padStart(2,'0')));
-      const text=element('span','',q.zh);
-      if(mode===3){
-        row.setAttribute('aria-expanded',String(revealed.has(q.id)));
-        if(revealed.has(q.id))text.append(element('strong','','  '+q.en));
-        row.onclick=()=>{if(revealed.has(q.id))revealed.delete(q.id);else revealed.add(q.id);render();};
-      }
-      row.append(text);board.append(row);
-    });stage.append(board);
+    paginate(stage.clientWidth);
+    const wide=mode===3&&overview;
+    total=wide?1:pageStarts.length;index=wide?0:page;section=mode===2?'看中文，写英文':'按本轮题号订正';
+    const board=element('div',wide?'board overview':'board');
+    visibleRows().forEach((q,i)=>board.append(boardRow(q,firstRow()+i)));
+    stage.append(board);updateClock();
   }
   el('section').textContent=phase||section;
-  el('count').textContent=(index+1)+' / '+total;
+  el('count').textContent=mode<2?(index+1)+' / '+total:'第 '+(index+1)+' / '+total+' 页 · 第 '+(firstRow()+1)+'–'+(firstRow()+visibleRows().length)+' 题 · 共 '+round.length+' 题';
   el('prev').disabled=index===0;el('next').disabled=index+1>=total;
   el('hint').hidden=mode!==0||lesson.items[itemIndex].kind!=='transfer';
   el('hint').textContent=hint?'收起提示':'拼读提示';
-  updateButtons();
+  const jump=el('jump');jump.hidden=mode>=2;
+  if(mode<2){
+    if(jumpMode!==mode){
+      jump.replaceChildren();
+      const entries=mode===0?lesson.items:round;
+      entries.forEach((entry,i)=>jump.add(new Option(mode===0?(i+1)+' · '+entry.en:'第 '+(i+1)+' 题',String(i))));
+    }
+    jump.value=String(index);
+  }
+  jumpMode=mode;updateButtons();
 }
 async function run(task){
   stop(); const id=epoch;running=true;message('');updateButtons();
@@ -220,10 +325,11 @@ async function readWord(id){
       await delay(160,id);
     }
   }
-  group=-1;render();showPhase(item.kind==='sentence'?'听完整句':'听整词');
+  group=-1;render();showPhase(item.kind==='sentence'?'听完整句':item.kind==='phrase'?'听短语':'听整词');
   await sound(item.audio,item.en,id,time=>{
-    if(!item.cues?.length)return;
-    let next=-1;item.cues.forEach((t,i)=>{if(time>=t)next=i;});
+    const cues=item.syllableCues||item.cues;
+    if(!cues?.length)return;
+    let next=-1;cues.forEach((t,i)=>{if(time>=t)next=i;});
     if(token!==next){token=next;render();}
   });
   token=-1;render();await delay(item.kind==='sentence'?4500:2400,id,n=>showPhase('轮到你读 · '+n+' 秒'));
@@ -242,17 +348,22 @@ async function dictate(id){
     await sound(lesson.numbers[question+1],'Number '+(question+1),id);
     for(let i=1;i<=repeats;i++){
       showPhase('第 '+i+' / '+repeats+' 遍');
-      await sound(round[question].audio,round[question].en,id);
+      setDictProgress(i,null,(i-1)/(repeats+1));
+      await sound(round[question].audio,round[question].en,id,(time,duration)=>{if(duration>0)setDictProgress(i,null,(i-1+time/duration)/(repeats+1));});
       if(i<repeats)await delay(800,id);
     }
-    await delay(seconds*1000,id,n=>showPhase('书写 · '+n+' 秒'));
+    showPhase('书写时间');
+    await delay(seconds*1000,id,n=>setDictProgress(repeats,n,(repeats+1-n/seconds)/(repeats+1)));
     if(question+1===round.length)break;
     question++;
   }
   message('本轮听写完成，可切到答案订正。');
 }
 function switchMode(m){
-  stop();mode=m;hint=false;message('');render();
+  const anchor=mode>=2?firstRow():0;
+  if(startedAt!==null){elapsedMs+=performance.now()-startedAt;startedAt=null;}
+  stop();mode=m;hint=false;if(m===2)startedAt=performance.now();message('');render();
+  if(m>=2&&!(m===3&&overview)){page=pageFor(anchor);render();}
 }
 function step(d){
   stop();message('');
@@ -282,15 +393,31 @@ el('play').onclick=()=>{
   }
   run(mode===0?readSequence:dictate);
 };
+el('jump').onchange=()=>{stop();hint=false;if(mode===0)itemIndex=Number(el('jump').value);else question=Number(el('jump').value);message('');render();};
+el('task').value=lesson.prompt==='both'?'both':'english';
+el('task').onchange=()=>{if(mode===1){stop();render();}};
+el('view').onclick=()=>{overview=!overview;render();};
+el('showAll').onclick=()=>{revealed=new Set(round.map(x=>x.id));render();};
+el('hideAll').onclick=()=>{revealed.clear();render();};
+el('zoom').onclick=()=>{zoom=!zoom;render();message(zoom?'点选要放大的题目':'');};
+el('largeToggle').onclick=()=>{toggleOne(round[largeIndex]);showLarge();};
+el('largePrev').onclick=()=>{largeIndex--;showLarge();};
+el('largeNext').onclick=()=>{largeIndex++;showLarge();};
+el('largeClose').onclick=()=>el('largeCard').close();
+el('largeCard').onclose=()=>{if(!overview)page=pageFor(largeIndex);render();};
+el('speed').onchange=()=>{if(audio)audio.playbackRate=Number(el('speed').value);};
+el('credits').textContent=(lesson.audioCredits||[]).join('\n');
+setInterval(updateClock,500);
+let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(mode>=2)render();},100);});
 el('hint').onclick=()=>{stop();hint=!hint;render();};
 el('seconds').onchange=el('reps').onchange=()=>{if(mode===1){stop();render();}};
-el('size').oninput=e=>document.documentElement.style.setProperty('--size',e.target.value/100);
+el('size').oninput=e=>{document.documentElement.style.setProperty('--size',e.target.value/100);if(mode>=2)render();};
 el('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{message('此浏览器不支持全屏。');}};
 el('shuffle').disabled=round.length<2;
 el('shuffle').onclick=()=>{
   stop();
   for(let i=round.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[round[i],round[j]]=[round[j],round[i]];}
-  question=0;page=0;revealed.clear();render();message('本轮题序已更新。');
+  question=0;page=0;overview=false;boardKey='';pageStarts=[0];elapsedMs=0;startedAt=mode===2?performance.now():null;revealed.clear();render();message('本轮题序已更新。');
 };
 render();
 </script></body></html>

@@ -1,0 +1,566 @@
+{
+  "title": "从 rain 到 benefit",
+  "focus": "自然拼读与英语早读复习",
+  "items": [
+    {
+      "id": "rain",
+      "kind": "word",
+      "en": "rain",
+      "zh": "雨",
+      "quiz": true,
+      "groups": [
+        {
+          "at": [
+            0
+          ],
+          "sound": "r",
+          "clip": "phonemes/r.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=131s"
+        },
+        {
+          "at": [
+            1,
+            2
+          ],
+          "sound": "eɪ",
+          "clip": "phonemes/ey.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Diphthongs · CC BY 3.0 · https://www.youtube.com/watch?v=65lGhp4IKug&t=74s"
+        },
+        {
+          "at": [
+            3
+          ],
+          "sound": "n",
+          "clip": "phonemes/n.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=155s"
+        }
+      ],
+      "audio": "example-audio/rain.mp3",
+      "pos": "n."
+    },
+    {
+      "id": "train",
+      "kind": "transfer",
+      "en": "train",
+      "zh": "火车",
+      "quiz": true,
+      "groups": [
+        {
+          "at": [
+            0
+          ],
+          "sound": "t",
+          "clip": "phonemes/t.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=13s"
+        },
+        {
+          "at": [
+            1
+          ],
+          "sound": "r",
+          "clip": "phonemes/r.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=131s"
+        },
+        {
+          "at": [
+            2,
+            3
+          ],
+          "sound": "eɪ",
+          "clip": "phonemes/ey.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Diphthongs · CC BY 3.0 · https://www.youtube.com/watch?v=65lGhp4IKug&t=74s"
+        },
+        {
+          "at": [
+            4
+          ],
+          "sound": "n",
+          "clip": "phonemes/n.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=155s"
+        }
+      ],
+      "audio": "example-audio/train.mp3",
+      "pos": "n."
+    },
+    {
+      "id": "said",
+      "kind": "word",
+      "en": "said",
+      "zh": "说（say 的过去式）",
+      "quiz": true,
+      "note": "这里的 ai 读 /e/。",
+      "groups": [
+        {
+          "at": [
+            0
+          ],
+          "sound": "s",
+          "clip": "phonemes/s.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=78s"
+        },
+        {
+          "at": [
+            1,
+            2
+          ],
+          "sound": "e",
+          "clip": "phonemes/eh.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Vowels · CC BY 3.0 · https://www.youtube.com/watch?v=vzaY6tkqhjg&t=115s"
+        },
+        {
+          "at": [
+            3
+          ],
+          "sound": "d",
+          "clip": "phonemes/d.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=6s"
+        }
+      ],
+      "audio": "example-audio/said.mp3",
+      "pos": "v."
+    },
+    {
+      "id": "sentence",
+      "kind": "sentence",
+      "en": "The train is late.",
+      "zh": "火车晚点了。",
+      "quiz": false,
+      "audio": "example-audio/sentence.mp3",
+      "pos": "句子",
+      "cues": [
+        0.26,
+        0.4,
+        0.8,
+        0.94
+      ],
+      "cueAudioHash": "6bf4c2bd275f25e851c16a18f57f092bd3e04ff40102a3716530d8e098eda6a0"
+    },
+    {
+      "id": "benefit",
+      "en": "benefit",
+      "zh": "好处；益处",
+      "pos": "n.",
+      "kind": "word",
+      "quiz": true,
+      "syllables": [
+        "be",
+        "ne",
+        "fit"
+      ],
+      "stress": [
+        0,
+        1
+      ],
+      "audio": "example-audio/benefit.mp3",
+      "syllableCues": [
+        0.19,
+        0.4,
+        0.52
+      ],
+      "cueAudioHash": "63b3c3aaddef55eef2f12e6d5a6b70eeb98a791685379ffb163b7d60987b8819"
+    },
+    {
+      "id": "online",
+      "en": "Online learning has many benefits.",
+      "zh": "网上学习有很多好处。",
+      "kind": "sentence",
+      "quiz": false,
+      "target": "benefit",
+      "emphasis": [
+        4
+      ],
+      "audio": "example-audio/online.mp3",
+      "cues": [
+        0.34,
+        0.78,
+        1.18,
+        1.38,
+        1.62
+      ],
+      "cueAudioHash": "5c823811ec2982d1e314e26c18db9f028b1c83114623d8d7527c361d3907b826"
+    },
+    {
+      "id": "progress",
+      "en": "progress",
+      "zh": "进步；进展",
+      "pos": "n.",
+      "kind": "word",
+      "quiz": true,
+      "syllables": [
+        "pro",
+        "gress"
+      ],
+      "stress": [
+        0,
+        1,
+        2
+      ],
+      "audio": "example-audio/progress.mp3",
+      "syllableCues": [
+        0.23,
+        0.42
+      ],
+      "cueAudioHash": "83113fd9c24bf6a0bab2f81c0ccfb59dcef5960548a9af171adc49f8b05b8a03"
+    },
+    {
+      "id": "spend",
+      "en": "spend time on something",
+      "zh": "花时间在某事上",
+      "pos": "v. phr.",
+      "kind": "phrase",
+      "quiz": true,
+      "audio": "example-audio/spend.mp3",
+      "cues": [
+        0.3,
+        0.58,
+        0.86,
+        1.02
+      ],
+      "cueAudioHash": "c3d6c9aef257be63784dbb043722647aff4a75f7188db7a23d855c5a0a394ace"
+    },
+    {
+      "id": "shocked",
+      "en": "be shocked at something",
+      "zh": "对某事感到震惊",
+      "pos": "v. phr.",
+      "kind": "phrase",
+      "quiz": true,
+      "audio": "example-audio/shocked.mp3",
+      "cues": [
+        0.28,
+        0.42,
+        0.76,
+        0.86
+      ],
+      "cueAudioHash": "9c563213596c420ae2cfc395849b5686631f151c4b2c7c8832c9f1a24fa52142"
+    },
+    {
+      "id": "childhood",
+      "en": "childhood",
+      "zh": "童年",
+      "pos": "n.",
+      "kind": "word",
+      "quiz": true,
+      "audio": "example-audio/childhood.mp3"
+    },
+    {
+      "id": "strange",
+      "en": "strange",
+      "zh": "奇怪的；陌生的",
+      "pos": "adj.",
+      "kind": "word",
+      "quiz": true,
+      "audio": "example-audio/strange.mp3"
+    },
+    {
+      "id": "cost",
+      "en": "cost someone money",
+      "zh": "使某人花钱",
+      "pos": "v. phr.",
+      "kind": "phrase",
+      "quiz": true,
+      "audio": "example-audio/cost.mp3",
+      "cues": [
+        0.28,
+        0.6,
+        0.98
+      ],
+      "cueAudioHash": "8b5f4c396b87c0d5c754a014f603211e27c3bde1c3fa4cd8ea2465701750b78a"
+    },
+    {
+      "id": "wisely",
+      "en": "use something wisely",
+      "zh": "明智地使用某物",
+      "pos": "v. phr.",
+      "kind": "phrase",
+      "quiz": true,
+      "audio": "example-audio/wisely.mp3",
+      "cues": [
+        0.38,
+        0.54,
+        0.96
+      ],
+      "cueAudioHash": "e6adbb66151a2667ee056a1be046a471479dc74874aeace87ed3839d00963630"
+    },
+    {
+      "id": "ride",
+      "en": "go for a ride",
+      "zh": "去骑车或乘车兜风",
+      "pos": "v. phr.",
+      "kind": "phrase",
+      "quiz": true,
+      "audio": "example-audio/ride.mp3",
+      "cues": [
+        0.28,
+        0.48,
+        0.64,
+        0.72
+      ],
+      "cueAudioHash": "e08aee830e9d88738c439c57884cfb325e54d0634ca226eeeb136d8625290980"
+    },
+    {
+      "id": "shock",
+      "en": "culture shock",
+      "zh": "文化冲击",
+      "pos": "n. phr.",
+      "kind": "phrase",
+      "quiz": true,
+      "audio": "example-audio/shock.mp3",
+      "cues": [
+        0.3,
+        0.68
+      ],
+      "cueAudioHash": "ac22245281cf762718950cd440043a33467f43872773bd8cb8eb53f4ca1eaad2"
+    },
+    {
+      "id": "role",
+      "en": "play an important role in something",
+      "zh": "在某事中起重要作用",
+      "pos": "v. phr.",
+      "kind": "phrase",
+      "quiz": true,
+      "audio": "example-audio/role.mp3",
+      "cues": [
+        0.26,
+        0.5,
+        0.6,
+        1.1,
+        1.4,
+        1.54
+      ],
+      "cueAudioHash": "3a8d75d426ebc1d64159e9db7e3d0e105879c45742b215ccb8c0afeabc7d652a"
+    },
+    {
+      "id": "education",
+      "en": "education",
+      "zh": "教育",
+      "pos": "n.",
+      "kind": "word",
+      "quiz": true,
+      "audio": "example-audio/education.mp3"
+    },
+    {
+      "id": "phone",
+      "en": "use the phone",
+      "zh": "使用电话",
+      "pos": "v. phr.",
+      "kind": "phrase",
+      "quiz": true,
+      "audio": "example-audio/phone.mp3",
+      "cues": [
+        0.4,
+        0.6,
+        0.74
+      ],
+      "cueAudioHash": "4b5ccecca554d1dcd66e3fe413a4699a60bba1e3c3461b63707473adfb582ecd"
+    },
+    {
+      "id": "tip",
+      "en": "tip",
+      "zh": "小窍门；建议",
+      "pos": "n.",
+      "kind": "word",
+      "quiz": true,
+      "audio": "example-audio/tip.mp3"
+    },
+    {
+      "id": "common",
+      "en": "have something in common",
+      "zh": "有共同之处",
+      "pos": "v. phr.",
+      "kind": "phrase",
+      "quiz": true,
+      "audio": "example-audio/common.mp3",
+      "cues": [
+        0.3,
+        0.48,
+        0.94,
+        1.08
+      ],
+      "cueAudioHash": "e2def5190b4ba339e834ed72d7a515f5ea7fca268e739b14a664295c3d6ffeb6"
+    },
+    {
+      "id": "benefits",
+      "en": "the benefits of exercise",
+      "zh": "锻炼的益处",
+      "pos": "n. phr.",
+      "kind": "phrase",
+      "quiz": true,
+      "audio": "example-audio/benefits.mp3",
+      "cues": [
+        0.26,
+        0.38,
+        0.92,
+        1.06
+      ],
+      "cueAudioHash": "5b7b3150bca099231c558c901b40dd487c9dcd76e4e76aa934e214bc6468e6a6"
+    },
+    {
+      "id": "century",
+      "en": "in the twenty-first century",
+      "zh": "在二十一世纪",
+      "pos": "prep. phr.",
+      "kind": "phrase",
+      "quiz": true,
+      "audio": "example-audio/century.mp3",
+      "cues": [
+        0.3,
+        0.38,
+        0.48,
+        1.08
+      ],
+      "cueAudioHash": "efa0d53ea38606caa9105b55f3a16e0dfb2be311a834f7d3c53dac3abce350d5"
+    },
+    {
+      "id": "download",
+      "en": "download an app",
+      "zh": "下载一个应用程序",
+      "pos": "v. phr.",
+      "kind": "phrase",
+      "quiz": true,
+      "audio": "example-audio/download.mp3",
+      "cues": [
+        0.28,
+        0.78,
+        0.96
+      ],
+      "cueAudioHash": "16fa452dff5108a0b852f71eee2097041f0a5248c3a764b9d9fb1d528170974f"
+    },
+    {
+      "id": "card",
+      "en": "pay by card",
+      "zh": "刷卡支付",
+      "pos": "v. phr.",
+      "kind": "phrase",
+      "quiz": true,
+      "audio": "example-audio/card.mp3",
+      "cues": [
+        0.26,
+        0.48,
+        0.66
+      ],
+      "cueAudioHash": "3c54124d1868eff6929713f6c65a46da5ee129e7ebf8914bdc68ad92dd7f2d7a"
+    },
+    {
+      "id": "payment",
+      "en": "digital payment",
+      "zh": "数字支付",
+      "pos": "n. phr.",
+      "kind": "phrase",
+      "quiz": true,
+      "audio": "example-audio/payment.mp3",
+      "cues": [
+        0.3,
+        0.72
+      ],
+      "cueAudioHash": "2d7b9511e9064e7015d7a7ba401423a966815f065200a6a4b7b6f0dfbe6d973c"
+    },
+    {
+      "id": "convenient",
+      "en": "convenient",
+      "zh": "方便的；便利的",
+      "pos": "adj.",
+      "kind": "word",
+      "quiz": true,
+      "audio": "example-audio/convenient.mp3"
+    },
+    {
+      "id": "inventions",
+      "en": "Inventions bring us convenience.",
+      "zh": "发明给我们带来便利。",
+      "pos": "句子",
+      "kind": "sentence",
+      "quiz": true,
+      "audio": "example-audio/inventions.mp3",
+      "cues": [
+        0.3,
+        0.96,
+        1.2,
+        1.34
+      ],
+      "cueAudioHash": "861f5fbe4913c9876684c828762ba6ded9dfe438877edc3e566865ad74bcfc44"
+    },
+    {
+      "id": "example-payment",
+      "en": "For example, digital payment makes our lives more convenient.",
+      "zh": "例如，数字支付让我们的生活更加便利。",
+      "kind": "sentence",
+      "quiz": false,
+      "target": "payment",
+      "phrases": [
+        [
+          "For example,",
+          "例如"
+        ],
+        [
+          "digital payment",
+          "数字支付"
+        ],
+        [
+          "makes our lives more convenient.",
+          "让我们的生活更加便利。"
+        ]
+      ],
+      "emphasis": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "audio": "example-audio/example-payment.mp3",
+      "cues": [
+        0.28,
+        0.44,
+        1.08,
+        1.5,
+        1.96,
+        2.22,
+        2.36,
+        2.72,
+        2.9
+      ],
+      "cueAudioHash": "a9f205ca3ab28bedac06eb205d3202f1be9677b23eba1432cd30715b4f9f38a5"
+    }
+  ],
+  "numbers": {
+    "1": "example-audio/number-1.mp3",
+    "2": "example-audio/number-2.mp3",
+    "3": "example-audio/number-3.mp3",
+    "4": "example-audio/number-4.mp3",
+    "5": "example-audio/number-5.mp3",
+    "6": "example-audio/number-6.mp3",
+    "7": "example-audio/number-7.mp3",
+    "8": "example-audio/number-8.mp3",
+    "9": "example-audio/number-9.mp3",
+    "10": "example-audio/number-10.mp3",
+    "11": "example-audio/number-11.mp3",
+    "12": "example-audio/number-12.mp3",
+    "13": "example-audio/number-13.mp3",
+    "14": "example-audio/number-14.mp3",
+    "15": "example-audio/number-15.mp3",
+    "16": "example-audio/number-16.mp3",
+    "17": "example-audio/number-17.mp3",
+    "18": "example-audio/number-18.mp3",
+    "19": "example-audio/number-19.mp3",
+    "20": "example-audio/number-20.mp3",
+    "21": "example-audio/number-21.mp3",
+    "22": "example-audio/number-22.mp3",
+    "23": "example-audio/number-23.mp3",
+    "24": "example-audio/number-24.mp3",
+    "25": "example-audio/number-25.mp3"
+  },
+  "prompt": "both",
+  "audioCredits": [
+    "整词、例句与报号：Kokoro 英式女声 Emma。独立音素：美式真人示范。",
+    "音素录音：Elise Linh learn English，Learn IPA – American English（Consonants / Vowels / Diphthongs）。分段与响度处理：Vocamax IPA Audios。此课件原样嵌入其 MP3。",
+    "来源：https://github.com/vocamax/ipa-audios/tree/0026575221451ac589c9c1f2c6e284e9eae17cf2 · 录音许可：https://creativecommons.org/licenses/by/3.0/",
+    "/r/  https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=131s",
+    "/eɪ/  https://www.youtube.com/watch?v=65lGhp4IKug&t=74s",
+    "/n/  https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=155s",
+    "/t/  https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=13s",
+    "/s/  https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=78s",
+    "/e/  https://www.youtube.com/watch?v=vzaY6tkqhjg&t=115s",
+    "/d/  https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=6s"
+  ]
+}

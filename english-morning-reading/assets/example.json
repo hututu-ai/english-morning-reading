@@ -13,23 +13,30 @@
           "at": [
             0
           ],
-          "sound": "r"
+          "sound": "r",
+          "clip": "phonemes/r.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=131s"
         },
         {
           "at": [
             1,
             2
           ],
-          "sound": "eɪ"
+          "sound": "eɪ",
+          "clip": "phonemes/ey.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Diphthongs · CC BY 3.0 · https://www.youtube.com/watch?v=65lGhp4IKug&t=74s"
         },
         {
           "at": [
             3
           ],
-          "sound": "n"
+          "sound": "n",
+          "clip": "phonemes/n.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=155s"
         }
       ],
-      "audio": "example-audio/rain.mp3"
+      "audio": "example-audio/rain.mp3",
+      "pos": "n."
     },
     {
       "id": "train",
@@ -42,29 +49,38 @@
           "at": [
             0
           ],
-          "sound": "t"
+          "sound": "t",
+          "clip": "phonemes/t.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=13s"
         },
         {
           "at": [
             1
           ],
-          "sound": "r"
+          "sound": "r",
+          "clip": "phonemes/r.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=131s"
         },
         {
           "at": [
             2,
             3
           ],
-          "sound": "eɪ"
+          "sound": "eɪ",
+          "clip": "phonemes/ey.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Diphthongs · CC BY 3.0 · https://www.youtube.com/watch?v=65lGhp4IKug&t=74s"
         },
         {
           "at": [
             4
           ],
-          "sound": "n"
+          "sound": "n",
+          "clip": "phonemes/n.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=155s"
         }
       ],
-      "audio": "example-audio/train.mp3"
+      "audio": "example-audio/train.mp3",
+      "pos": "n."
     },
     {
       "id": "said",
@@ -78,23 +94,30 @@
           "at": [
             0
           ],
-          "sound": "s"
+          "sound": "s",
+          "clip": "phonemes/s.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=78s"
         },
         {
           "at": [
             1,
             2
           ],
-          "sound": "e"
+          "sound": "e",
+          "clip": "phonemes/eh.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Vowels · CC BY 3.0 · https://www.youtube.com/watch?v=vzaY6tkqhjg&t=115s"
         },
         {
           "at": [
             3
           ],
-          "sound": "d"
+          "sound": "d",
+          "clip": "phonemes/d.mp3",
+          "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=6s"
         }
       ],
-      "audio": "example-audio/said.mp3"
+      "audio": "example-audio/said.mp3",
+      "pos": "v."
     },
     {
       "id": "sentence",
@@ -102,12 +125,32 @@
       "en": "The train is late.",
       "zh": "火车晚点了。",
       "quiz": false,
-      "audio": "example-audio/sentence.mp3"
+      "audio": "example-audio/sentence.mp3",
+      "pos": "句子",
+      "cues": [
+        0.26,
+        0.4,
+        0.8,
+        0.94
+      ],
+      "cueAudioHash": "6bf4c2bd275f25e851c16a18f57f092bd3e04ff40102a3716530d8e098eda6a0"
     }
   ],
   "numbers": {
     "1": "example-audio/number-1.mp3",
     "2": "example-audio/number-2.mp3",
     "3": "example-audio/number-3.mp3"
-  }
+  },
+  "audioCredits": [
+    "整词、例句与报号：Kokoro 英式女声 Emma。独立音素：美式真人示范。",
+    "音素录音：Elise Linh learn English，Learn IPA – American English（Consonants / Vowels / Diphthongs）。分段与响度处理：Vocamax IPA Audios。此课件原样嵌入其 MP3。",
+    "来源：https://github.com/vocamax/ipa-audios/tree/0026575221451ac589c9c1f2c6e284e9eae17cf2 · 录音许可：https://creativecommons.org/licenses/by/3.0/",
+    "/r/  https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=131s",
+    "/eɪ/  https://www.youtube.com/watch?v=65lGhp4IKug&t=74s",
+    "/n/  https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=155s",
+    "/t/  https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=13s",
+    "/s/  https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=78s",
+    "/e/  https://www.youtube.com/watch?v=vzaY6tkqhjg&t=115s",
+    "/d/  https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=6s"
+  ]
 }

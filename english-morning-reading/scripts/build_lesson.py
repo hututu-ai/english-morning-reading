@@ -25,7 +25,7 @@ def validate(data):
         if ident in ids:
             raise ValueError(f"重复编号 {ident}")
         ids.add(ident)
-        if entry.get("kind", "word") not in ("word", "sentence", "transfer"):
+        if entry.get("kind", "word") not in ("word", "phrase", "sentence", "transfer"):
             raise ValueError(f"{ident} 教学类型无效")
         used = set()
         for group in entry.get("groups", []):
@@ -43,10 +43,22 @@ def validate(data):
             raise ValueError(f"{ident} 音节与原拼写不一致")
         if entry.get("phrases") and " ".join(x[0] for x in entry["phrases"]).split() != word.split():
             raise ValueError(f"{ident} 意群与原句不一致")
+        syllables = entry.get("syllables", [])
+        beats = entry.get("syllableCues", [])
+        if beats and (len(beats) != len(syllables) or any(not math.isfinite(t) or t < 0 for t in beats)
+                      or any(b <= a for a, b in zip(beats, beats[1:]))):
+            raise ValueError(f"{ident} 音节时间点无效")
+        indices = entry.get("emphasis", [])
+        if any(type(i) is not int or not 0 <= i < len(word.split()) for i in indices):
+            raise ValueError(f"{ident} 重点词位置越界")
         cues = entry.get("cues", [])
         if cues and (len(cues) != len(word.split()) or any(not math.isfinite(t) or t < 0 for t in cues)
                      or any(b <= a for a, b in zip(cues, cues[1:]))):
             raise ValueError(f"{ident} 词时间点无效")
+
+    for entry in data["items"]:
+        if entry.get("target") and entry["target"] not in ids:
+            raise ValueError(f"{entry['id']} 关联词条不存在")
 
 
 class Assets:
@@ -101,12 +113,39 @@ def build(args):
     data = json.loads(source.read_text(encoding="utf-8-sig"))
     validate(data)
     assets = Assets(source, args.voice if args.kokoro else None)
+    bank_path = ROOT / "assets/phonemes/catalog.json"
+    bank = json.loads(bank_path.read_text()) if bank_path.is_file() else {}
     missing = []
+    aligner = None
+    if args.align_model:
+        from align_audio import Aligner
+        vocab = args.align_vocab or args.align_model.with_name("vocab.json")
+        aligner = Aligner(args.align_model, vocab)
     for entry in data["items"]:
-        entry["audio"] = assets.media_id(entry.get("audio"), entry["en"])
+        original = entry.get("audio")
+        if aligner and not original and args.kokoro:
+            original = str(assets.synthesize(entry["en"]))
+        entry["audio"] = assets.media_id(original, entry["en"])
+        if aligner and entry["audio"] and (entry.get("syllables") or entry.get("kind") in ("phrase", "sentence")):
+            recording = source.parent / original
+            is_sentence = entry.get("kind") in ("phrase", "sentence")
+            parts = entry["en"].split() if is_sentence else entry["syllables"]
+            times = aligner.starts(recording, parts, is_sentence)
+            entry["cues" if is_sentence else "syllableCues"] = times
+            entry["cueAudioHash"] = entry["audio"]
+        if entry.get("cueAudioHash") and entry["cueAudioHash"] != entry["audio"]:
+            raise ValueError(f"{entry['id']} 录音已变更，请重新对齐时间点")
         if not entry["audio"]:
             missing.append(entry["en"])
         for group in entry.get("groups", []):
+            known = bank.get("sounds", {}).get(group["sound"])
+            if not group.get("clip") and known:
+                group["clip"] = str(bank_path.parent / known["file"])
+                group["credit"] = known["credit"]
+                credits = data.setdefault("audioCredits", [])
+                for line in ["独立音素使用美式真人示范。", *bank["credits"]]:
+                    if line not in credits:
+                        credits.append(line)
             group["clip"] = assets.media_id(group.get("clip"))
     numbers = {}
     for n in range(1, 1 + sum(bool(e.get("quiz", True)) for e in data["items"])):
@@ -136,6 +175,8 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--kokoro", action="store_true")
+    parser.add_argument("--align-model", type=Path)
+    parser.add_argument("--align-vocab", type=Path)
     parser.add_argument("--voice", default="bf_emma")
     parser.add_argument("--preview", action="store_true")
     args = parser.parse_args()

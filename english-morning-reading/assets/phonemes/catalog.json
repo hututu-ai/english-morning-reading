@@ -1,0 +1,43 @@
+{
+  "sounds": {
+    "r": {
+      "file": "r.mp3",
+      "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=131s"
+    },
+    "eɪ": {
+      "file": "ey.mp3",
+      "credit": "Elise Linh learn English · Learn IPA - American English - Diphthongs · CC BY 3.0 · https://www.youtube.com/watch?v=65lGhp4IKug&t=74s"
+    },
+    "n": {
+      "file": "n.mp3",
+      "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=155s"
+    },
+    "t": {
+      "file": "t.mp3",
+      "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=13s"
+    },
+    "s": {
+      "file": "s.mp3",
+      "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=78s"
+    },
+    "e": {
+      "file": "eh.mp3",
+      "credit": "Elise Linh learn English · Learn IPA - American English - Vowels · CC BY 3.0 · https://www.youtube.com/watch?v=vzaY6tkqhjg&t=115s"
+    },
+    "d": {
+      "file": "d.mp3",
+      "credit": "Elise Linh learn English · Learn IPA - American English - Consonants · CC BY 3.0 · https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=6s"
+    }
+  },
+  "credits": [
+    "音素录音：Elise Linh learn English，Learn IPA – American English（Consonants / Vowels / Diphthongs）。分段与响度处理：Vocamax IPA Audios。此课件原样嵌入其 MP3。",
+    "来源：https://github.com/vocamax/ipa-audios/tree/0026575221451ac589c9c1f2c6e284e9eae17cf2 · 录音许可：https://creativecommons.org/licenses/by/3.0/",
+    "/r/  https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=131s",
+    "/eɪ/  https://www.youtube.com/watch?v=65lGhp4IKug&t=74s",
+    "/n/  https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=155s",
+    "/t/  https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=13s",
+    "/s/  https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=78s",
+    "/e/  https://www.youtube.com/watch?v=vzaY6tkqhjg&t=115s",
+    "/d/  https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=6s"
+  ]
+}
