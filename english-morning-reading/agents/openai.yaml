@@ -1,0 +1,4 @@
+interface:
+  display_name: "图图英语早读台"
+  short_description: "把教材词句做成可投屏的自然拼读、范读、听写与默写互动早读课"
+  default_prompt: "使用 $english-morning-reading 把这份词表做成一节可投屏的英语早读课，安排拼读、试读和听写。"

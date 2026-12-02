@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>图图英语早读台</title>
+<style>
+:root {--lime:#c7e97a;--point:#84cc16;--size:1;--sans:"Source Han Sans CN","PingFang SC","Microsoft YaHei",sans-serif;--display:"Space Grotesk","Arial",sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+* {box-sizing:border-box}
+body {margin:0;background:#f7f7f7;color:#131313;font-family:var(--sans);padding:clamp(12px,3vw,48px);max-width:1600px;margin-inline:auto}
+header,nav,footer,.tools,.meta {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header {justify-content:space-between;align-items:end;margin-bottom:20px}
+h1 {font-size:clamp(26px,4vw,56px);letter-spacing:-.055em;margin:4px 0;line-height:1.16}
+.brand,.count {font-family:var(--mono);font-size:.94rem;font-weight:700}
+.brand {display:flex;align-items:center;gap:8px}.brand:before {content:"";width:12px;height:12px;background:var(--point);border:2px solid;border-radius:50%}
+button,select {font:inherit;color:#111;background:white;border:2px solid black;border-radius:5px;min-height:44px;padding:8px 15px;cursor:pointer}
+button:focus-visible,select:focus-visible {outline:3px solid #416701;outline-offset:3px}
+button[aria-pressed=true],.primary {background:var(--lime);box-shadow:3px 3px 0 black;font-weight:700}
+button:disabled {opacity:.4;cursor:default}
+main {background:white;border:2px solid #000;border-radius:6px;box-shadow:5px 5px 0 black;margin:16px 4px 16px 0;padding:clamp(18px,3vw,48px);min-height:48vh}
+.meta {justify-content:space-between;font-size:1rem;color:#444}.count {color:black}
+.stage {display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:35vh;padding:1.5rem .15rem;text-align:center;gap:14px}
+.word,.sentence {font:700 calc(clamp(40px,8vw,124px)*var(--size))/1.2 var(--display);letter-spacing:-.035em;overflow-wrap:anywhere;max-width:100%}
+.sentence {font-size:calc(clamp(32px,5.4vw,84px)*var(--size));letter-spacing:-.025em}
+.active {background:var(--lime);box-shadow:inset 0 -3px black}
+.stress {text-decoration:underline;text-decoration-thickness:.055em;text-underline-offset:.15em}
+.translation {font-size:calc(clamp(20px,2.4vw,34px)*var(--size));color:#424242}
+.groups,.chunks {display:flex;justify-content:center;flex-wrap:wrap;gap:.7em}.chunks>span {display:inline-flex;flex-direction:column;padding:.15em;gap:.1em}.chunks small {font:500 .4em var(--sans);color:#444}
+.groups button {min-width:55px;font-family:var(--display);font-size:1.15rem}
+footer {justify-content:space-between}label {font-size:.95rem}details {margin-top:16px}summary {cursor:pointer;width:fit-content;padding:8px 0}input[type=range] {vertical-align:middle;width:105px}
+#message {min-height:1.4em;font-size:1rem;color:#424242;margin:.55em 0}.board {width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:left}
+.row {display:flex;align-items:baseline;gap:12px;text-align:left;font-size:calc(clamp(20px,2.1vw,36px)*var(--size));border-bottom:1px solid #bbb;padding:8px;overflow-wrap:anywhere}
+.row .index {font-family:var(--mono);color:#606060;font-size:.62em;flex-shrink:0}
+small {color:#444} [hidden] {display:none!important}
+@media(max-width:650px){.board{grid-template-columns:1fr}header{align-items:start}.stage{min-height:32vh}button,select{padding:7px 10px}}
+</style></head><body>
+<header><div><div class="brand">图图英语早读台</div><h1 id="title"></h1></div><nav aria-label="课堂模式" id="modes"></nav></header>
+<main><div class="meta"><b id="section"></b><span class="count" id="count"></span></div><div class="stage" id="stage"></div></main>
+<footer><div class="tools"><button id="prev">上一项</button><button id="play" class="primary"></button><button id="next">下一项</button><button id="hint">提示</button></div><button id="full">全屏</button></footer>
+<div id="message" role="status"></div>
+<details><summary>教师设置</summary><div class="tools">
+<label>投屏字号 <input id="size" type="range" min="75" max="155" step="5" value="100"></label>
+<label><input type="checkbox" id="continuous">连续跟读</label>
+<label>每题 <select id="reps"><option>1</option><option>2</option><option selected>3</option></select> 遍</label>
+<label>书写 <select id="seconds"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select> 秒</label>
+<button id="shuffle">打乱并开始新一轮</button>
+<label id="deviceBox" hidden><input type="checkbox" id="device">预览时使用本机英语语音</label>
+</div></details>
+<script type="application/json" id="lesson">__LESSON_JSON__</script>
+<script>
+'use strict';
+const lesson=JSON.parse(document.getElementById('lesson').textContent);
+const el=id=>document.getElementById(id);
+const modes=['跟读','听写','默写','答案'];
+const PAGE=8;
+let mode=0, itemIndex=0, question=0, page=0, hint=false, group=-1, token=-1;
+let revealed=new Set(), round=lesson.items.filter(x=>x.quiz!==false);
+let epoch=0, running=false, paused=false, audio=null, utterance=null, phase='';
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function element(tag,cls,text){
+  const n=document.createElement(tag);
+  if(cls)n.className=cls;
+  if(text!==undefined)n.textContent=text;
+  return n;
+}
+function message(text){el('message').textContent=text;}
+function stop(){
+  epoch++; running=false; paused=false; phase=''; group=-1; token=-1;
+  if(audio){audio.pause(); audio=null;}
+  if(utterance){window.speechSynthesis.cancel(); utterance=null;}
+}
+function still(id){return epoch===id;}
+async function gate(id){
+  while(still(id)&&paused)await sleep(40);
+  if(!still(id))throw new Error('cancel');
+}
+async function delay(ms,id,report){
+  let remain=ms;
+  while(remain>0){
+    await gate(id);
+    if(report)report(Math.ceil(remain/1000));
+    const start=performance.now();
+    await sleep(50);
+    if(!paused)remain-=performance.now()-start;
+  }
+  await gate(id);
+}
+async function sound(key,words,id,onTime){
+  await gate(id);
+  if(key){
+    const a=new Audio(lesson.media[key]);
+    audio=a;
+    await a.play();
+    while(!a.ended){
+      await gate(id);
+      if(a.error)throw new Error('音频读取失败，请重听或更换素材。');
+      if(onTime)onTime(a.currentTime);
+      await sleep(30);
+    }
+    await gate(id); audio=null;
+  }else{
+    if(!words||!el('device').checked||!window.speechSynthesis)throw new Error('这份预览缺少范读。可由老师领读，或在教师设置中启用本机英语语音。');
+    const voice=new SpeechSynthesisUtterance(words);
+    voice.lang=lesson.accent||'en-GB';
+    const voices=speechSynthesis.getVoices();
+    voice.voice=voices.find(v=>v.lang.toLowerCase().replace('_','-')===voice.lang.toLowerCase())||null;
+    voice.rate=.94;
+    let done=false,failed=false;
+    voice.onend=()=>{done=true;};
+    voice.onerror=()=>{failed=true;};
+    utterance=voice;speechSynthesis.speak(voice);
+    while(!done){await gate(id);if(failed)throw new Error('本机英语语音不可用。');await sleep(40);}
+    await gate(id);utterance=null;
+  }
+}
+function showPhase(text){
+  phase=text;
+  el('section').textContent=text;
+}
+function updateButtons(){
+  el('play').textContent=mode===3?(allVisible()?'收起本页':'揭示本页'):mode===2?'对答案':running?(paused?'继续':'暂停'):mode===1?'开始听写':'开始跟读';
+}
+function visibleRows(){return round.slice(page*PAGE,(page+1)*PAGE);}
+function allVisible(){return visibleRows().length>0&&visibleRows().every(x=>revealed.has(x.id));}
+function wordCard(entry){
+  const stage=el('stage');
+  const concealed=entry.kind==='transfer'&&!hint;
+  const groups=entry.groups||[];
+  const word=element('div',entry.kind==='sentence'?'sentence':'word');
+  word.lang=lesson.accent||'en-GB';
+  const syllableEnds=new Set();
+  let offset=0;
+  for(const part of (entry.syllables||[]).slice(0,-1)){offset+=part.length;syllableEnds.add(offset);}
+  if(entry.kind==='sentence'){
+    if(entry.phrases?.length){
+      word.classList.add('chunks');let pos=0;
+      for(const [english,chinese] of entry.phrases){
+        const chunk=element('span');const line=element('span');
+        english.split(/\s+/).forEach((w,i)=>{if(i)line.append(' ');line.append(element('span',pos++===token?'active':'',w));});
+        chunk.append(line,element('small','',chinese));word.append(chunk);
+      }
+    }else{
+      entry.en.split(/\s+/).forEach((w,i)=>{if(i)word.append(' ');word.append(element('span',i===token?'active':'',w));});
+    }
+  }else{
+    Array.from(entry.en).forEach((c,i)=>{
+      if(!concealed&&syllableEnds.has(i))word.append('·');
+      const span=element('span','',c);
+      if(!concealed&&groups[group]?.at.includes(i))span.classList.add('active');
+      if(!concealed&&entry.stress?.includes(i))span.classList.add('stress');
+      word.append(span);
+    });
+  }
+  stage.append(word);
+  if(concealed){stage.append(element('div','translation','先自己试读'));return;}
+  stage.append(element('div','translation',entry.zh));
+  if(groups.length){
+    const bar=element('div','groups');
+    groups.forEach((g,i)=>{
+      const b=element('button',group===i?'active':'','/'+g.sound+'/');
+      b.setAttribute('aria-label','示范 '+g.at.map(j=>Array.from(entry.en)[j]).join(''));
+      b.onclick=()=>{
+        if(g.clip){
+          run(async id=>{group=i;render();await sound(g.clip,null,id);});
+        }else{
+          stop();group=i;render();message('教师示范 /'+g.sound+'/');
+        }
+      };
+      bar.append(b);
+    });
+    stage.append(bar);
+    if(groups.some(g=>!g.clip))stage.append(element('small','','无录音的音素由教师示范'));
+  }
+  if(entry.note)stage.append(element('small','',entry.note));
+}
+function render(){
+  const stage=el('stage');stage.replaceChildren();
+  [...el('modes').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===i)));
+  let total=1,index=0,section='';
+  if(mode===0){
+    const e=lesson.items[itemIndex];wordCard(e);index=itemIndex;total=lesson.items.length;
+    section=e.kind==='transfer'?'独立试读':e.kind==='sentence'?'句子跟读':'拼读与合读';
+  }else if(mode===1){
+    total=round.length;index=question;section='听音写词句';
+    stage.append(element('div','word','第 '+(question+1)+' 题'),element('div','translation','听录音，在纸上写英文'));
+  }else{
+    total=Math.ceil(round.length/PAGE);index=page;section=mode===2?'看中文，写英文':'按本轮题号订正';
+    const board=element('div','board');
+    visibleRows().forEach((q,i)=>{
+      const row=element(mode===2?'div':'button','row');
+      row.append(element('span','index',String(page*PAGE+i+1).padStart(2,'0')));
+      const text=element('span','',q.zh);
+      if(mode===3){
+        row.setAttribute('aria-expanded',String(revealed.has(q.id)));
+        if(revealed.has(q.id))text.append(element('strong','','  '+q.en));
+        row.onclick=()=>{if(revealed.has(q.id))revealed.delete(q.id);else revealed.add(q.id);render();};
+      }
+      row.append(text);board.append(row);
+    });stage.append(board);
+  }
+  el('section').textContent=phase||section;
+  el('count').textContent=(index+1)+' / '+total;
+  el('prev').disabled=index===0;el('next').disabled=index+1>=total;
+  el('hint').hidden=mode!==0||lesson.items[itemIndex].kind!=='transfer';
+  el('hint').textContent=hint?'收起提示':'拼读提示';
+  updateButtons();
+}
+async function run(task){
+  stop(); const id=epoch;running=true;message('');updateButtons();
+  try{await task(id);}
+  catch(err){if(still(id)&&err.message!=='cancel')message(err.message);}
+  finally{if(still(id)){stop();render();}}
+}
+async function readWord(id){
+  const item=lesson.items[itemIndex];
+  if(item.kind==='transfer'&&!hint){
+    await delay(4000,id,n=>showPhase('自己试读 · '+n+' 秒'));
+    hint=true;render();
+  }
+  const groups=item.groups||[];
+  if(item.kind!=='transfer'&&groups.length&&groups.every(g=>g.clip)){
+    for(let i=0;i<groups.length;i++){
+      group=i;render();showPhase('分音示范');await sound(groups[i].clip,null,id);
+      await delay(160,id);
+    }
+  }
+  group=-1;render();showPhase(item.kind==='sentence'?'听完整句':'听整词');
+  await sound(item.audio,item.en,id,time=>{
+    if(!item.cues?.length)return;
+    let next=-1;item.cues.forEach((t,i)=>{if(time>=t)next=i;});
+    if(token!==next){token=next;render();}
+  });
+  token=-1;render();await delay(item.kind==='sentence'?4500:2400,id,n=>showPhase('轮到你读 · '+n+' 秒'));
+}
+async function readSequence(id){
+  while(still(id)){
+    await readWord(id);await gate(id);
+    if(!el('continuous').checked||itemIndex+1===lesson.items.length)break;
+    itemIndex++;hint=false;group=-1;token=-1;render();
+  }
+}
+async function dictate(id){
+  const repeats=Number(el('reps').value), seconds=Number(el('seconds').value);
+  for(;question<round.length;){
+    render();showPhase('报题号');
+    await sound(lesson.numbers[question+1],'Number '+(question+1),id);
+    for(let i=1;i<=repeats;i++){
+      showPhase('第 '+i+' / '+repeats+' 遍');
+      await sound(round[question].audio,round[question].en,id);
+      if(i<repeats)await delay(800,id);
+    }
+    await delay(seconds*1000,id,n=>showPhase('书写 · '+n+' 秒'));
+    if(question+1===round.length)break;
+    question++;
+  }
+  message('本轮听写完成，可切到答案订正。');
+}
+function switchMode(m){
+  stop();mode=m;hint=false;message('');render();
+}
+function step(d){
+  stop();message('');
+  if(mode===0){itemIndex+=d;hint=false;}
+  else if(mode===1)question+=d;
+  else page+=d;
+  render();
+}
+modes.forEach((label,i)=>{
+  const b=element('button','',label);b.onclick=()=>switchMode(i);
+  b.disabled=i>0&&!round.length;el('modes').append(b);
+});
+el('title').textContent=lesson.title;document.title=lesson.title+' · 图图英语早读台';
+el('deviceBox').hidden=!lesson.preview;
+if(lesson.preview)message('教学预览 · 部分声音待配，可在教师设置中试用本机英语语音。');
+el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
+el('play').onclick=()=>{
+  if(mode===2){switchMode(3);return;}
+  if(mode===3){
+    const hide=allVisible();for(const q of visibleRows()){if(hide)revealed.delete(q.id);else revealed.add(q.id);}render();return;
+  }
+  if(running){
+    paused=!paused;
+    if(audio){if(paused)audio.pause();else audio.play().catch(()=>{stop();render();message('声音无法继续，请重新播放。');});}
+    if(utterance){if(paused)speechSynthesis.pause();else speechSynthesis.resume();}
+    updateButtons();return;
+  }
+  run(mode===0?readSequence:dictate);
+};
+el('hint').onclick=()=>{stop();hint=!hint;render();};
+el('seconds').onchange=el('reps').onchange=()=>{if(mode===1){stop();render();}};
+el('size').oninput=e=>document.documentElement.style.setProperty('--size',e.target.value/100);
+el('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{message('此浏览器不支持全屏。');}};
+el('shuffle').disabled=round.length<2;
+el('shuffle').onclick=()=>{
+  stop();
+  for(let i=round.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[round[i],round[j]]=[round[j],round[i]];}
+  question=0;page=0;revealed.clear();render();message('本轮题序已更新。');
+};
+render();
+</script></body></html>

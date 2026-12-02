@@ -1,0 +1,9 @@
+{
+  "title": "雨天的火车", "focus": "看见 ai，试着把词拼出来",
+  "items": [
+    {"id":"rain","kind":"word","en":"rain","zh":"雨","quiz":true,"groups":[{"at":[0],"sound":"r"},{"at":[1,2],"sound":"eɪ"},{"at":[3],"sound":"n"}]},
+    {"id":"train","kind":"transfer","en":"train","zh":"火车","quiz":true,"groups":[{"at":[0],"sound":"t"},{"at":[1],"sound":"r"},{"at":[2,3],"sound":"eɪ"},{"at":[4],"sound":"n"}]},
+    {"id":"said","kind":"word","en":"said","zh":"说（say 的过去式）","quiz":true,"note":"这里的 ai 读 /e/。","groups":[{"at":[0],"sound":"s"},{"at":[1,2],"sound":"e"},{"at":[3],"sound":"d"}]},
+    {"id":"sentence","kind":"sentence","en":"The train is late.","zh":"火车晚点了。","quiz":false}
+  ]
+}
