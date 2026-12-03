@@ -150,6 +150,7 @@ function showPhase(text){
 function updateButtons(){
   el('play').textContent=mode===3?(allVisible()?'收起本页':'揭示本页'):mode===2?'对答案':running?(paused?'继续':'暂停'):mode===1?(dictationComplete?'重新听写':'开始听写'):'开始跟读';
 }
+let overviewAnchor=0;
 function firstRow(){return mode===3&&overview?0:pageStarts[page]||0;}
 function visibleRows(){return mode===3&&overview?round:round.slice(firstRow(),pageStarts[page+1]??round.length);}
 function allVisible(){return visibleRows().length>0&&visibleRows().every(x=>revealed.has(x.id));}
@@ -286,8 +287,8 @@ function render(){
     if(dictationComplete){info.textContent='本轮听写完成';meter.value=1;}
     else{info.textContent='准备报题 · 每题 '+el('reps').value+' 遍';meter.value=0;}
   }else{
-    paginate(stage.clientWidth);
     const wide=mode===3&&overview;
+    if(!wide)paginate(stage.clientWidth);
     total=wide?1:pageStarts.length;index=wide?0:page;section=mode===2?'看中文，写英文':'按本轮题号订正';
     const board=element('div',wide?'board overview':'board');
     visibleRows().forEach((q,i)=>board.append(boardRow(q,firstRow()+i)));
@@ -366,7 +367,8 @@ async function dictate(id){
   message('本轮听写完成，可切到答案订正。');
 }
 function switchMode(m){
-  const anchor=mode>=2?firstRow():0;
+  const anchor=mode===3&&overview?overviewAnchor:mode>=2?firstRow():0;
+  if(m===3&&overview)overviewAnchor=anchor;
   if(startedAt!==null){elapsedMs+=performance.now()-startedAt;startedAt=null;}
   stop();mode=m;hint=false;if(m===2)startedAt=performance.now();message('');render();
   if(m>=2&&!(m===3&&overview)){page=pageFor(anchor);render();}
@@ -404,7 +406,13 @@ el('reps').value=String(lesson.dictation?.repeats ?? 3);
 el('seconds').value=String(lesson.dictation?.writingSeconds ?? 15);
 el('task').value=lesson.prompt==='both'?'both':'english';
 el('task').onchange=()=>{if(mode===1){stop();render();}};
-el('view').onclick=()=>{overview=!overview;render();};
+el('view').onclick=()=>{
+  if(!overview)overviewAnchor=firstRow();
+  overview=!overview;
+  if(!overview)page=pageFor(overviewAnchor);
+  render();
+  if(!overview&&page!==pageFor(overviewAnchor)){page=pageFor(overviewAnchor);render();}
+};
 el('showAll').onclick=()=>{revealed=new Set(round.map(x=>x.id));render();};
 el('hideAll').onclick=()=>{revealed.clear();render();};
 el('zoom').onclick=()=>{zoom=!zoom;render();message(zoom?'点选要放大的题目':'');};
@@ -412,7 +420,7 @@ el('largeToggle').onclick=()=>{toggleOne(round[largeIndex]);showLarge();};
 el('largePrev').onclick=()=>{largeIndex--;showLarge();};
 el('largeNext').onclick=()=>{largeIndex++;showLarge();};
 el('largeClose').onclick=()=>el('largeCard').close();
-el('largeCard').onclose=()=>{if(!overview)page=pageFor(largeIndex);render();};
+el('largeCard').onclose=()=>{if(overview)overviewAnchor=largeIndex;else page=pageFor(largeIndex);render();};
 el('speed').onchange=()=>{if(audio)audio.playbackRate=Number(el('speed').value);};
 el('credits').textContent=(lesson.audioCredits||[]).join('\n');
 setInterval(updateClock,500);
