@@ -83,6 +83,7 @@ function updateClock(){
 }
 let mode=0, itemIndex=0, question=0, page=0, hint=false, group=-1, token=-1;
 let revealed=new Set(), round=lesson.items.filter(x=>x.quiz!==false);
+let dictationComplete=false;
 let epoch=0, running=false, paused=false, audio=null, utterance=null, phase='';
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function element(tag,cls,text){
@@ -147,7 +148,7 @@ function showPhase(text){
   el('section').textContent=text;
 }
 function updateButtons(){
-  el('play').textContent=mode===3?(allVisible()?'收起本页':'揭示本页'):mode===2?'对答案':running?(paused?'继续':'暂停'):mode===1?'开始听写':'开始跟读';
+  el('play').textContent=mode===3?(allVisible()?'收起本页':'揭示本页'):mode===2?'对答案':running?(paused?'继续':'暂停'):mode===1?(dictationComplete?'重新听写':'开始听写'):'开始跟读';
 }
 function firstRow(){return mode===3&&overview?0:pageStarts[page]||0;}
 function visibleRows(){return mode===3&&overview?round:round.slice(firstRow(),pageStarts[page+1]??round.length);}
@@ -281,7 +282,9 @@ function render(){
     total=round.length;index=question;section='听音写词句';
     stage.append(element('div','word','第 '+(question+1)+' 题'),element('div','translation',el('task').value==='both'?'写出英文，并写中文意思':'听录音，在纸上写英文'));
     const info=element('div');info.id='dictInfo';const meter=element('progress');meter.max=1;meter.id='dictMeter';meter.setAttribute('aria-label','本题进度');
-    stage.append(info,meter);setDictProgress(0,null,0);
+    stage.append(info,meter);
+    if(dictationComplete){info.textContent='本轮听写完成';meter.value=1;}
+    else{info.textContent='准备报题 · 每题 '+el('reps').value+' 遍';meter.value=0;}
   }else{
     paginate(stage.clientWidth);
     const wide=mode===3&&overview;
@@ -342,6 +345,8 @@ async function readSequence(id){
   }
 }
 async function dictate(id){
+  if(dictationComplete)question=0;
+  dictationComplete=false;
   const repeats=Number(el('reps').value), seconds=Number(el('seconds').value);
   for(;question<round.length;){
     render();showPhase('报题号');
@@ -357,6 +362,7 @@ async function dictate(id){
     if(question+1===round.length)break;
     question++;
   }
+  dictationComplete=true;
   message('本轮听写完成，可切到答案订正。');
 }
 function switchMode(m){
@@ -368,7 +374,7 @@ function switchMode(m){
 function step(d){
   stop();message('');
   if(mode===0){itemIndex+=d;hint=false;}
-  else if(mode===1)question+=d;
+  else if(mode===1){dictationComplete=false;question+=d;}
   else page+=d;
   render();
 }
@@ -393,7 +399,9 @@ el('play').onclick=()=>{
   }
   run(mode===0?readSequence:dictate);
 };
-el('jump').onchange=()=>{stop();hint=false;if(mode===0)itemIndex=Number(el('jump').value);else question=Number(el('jump').value);message('');render();};
+el('jump').onchange=()=>{stop();hint=false;if(mode===0)itemIndex=Number(el('jump').value);else{dictationComplete=false;question=Number(el('jump').value);}message('');render();};
+el('reps').value=String(lesson.dictation?.repeats ?? 3);
+el('seconds').value=String(lesson.dictation?.writingSeconds ?? 15);
 el('task').value=lesson.prompt==='both'?'both':'english';
 el('task').onchange=()=>{if(mode===1){stop();render();}};
 el('view').onclick=()=>{overview=!overview;render();};
@@ -417,7 +425,7 @@ el('shuffle').disabled=round.length<2;
 el('shuffle').onclick=()=>{
   stop();
   for(let i=round.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[round[i],round[j]]=[round[j],round[i]];}
-  question=0;page=0;overview=false;boardKey='';pageStarts=[0];elapsedMs=0;startedAt=mode===2?performance.now():null;revealed.clear();render();message('本轮题序已更新。');
+  dictationComplete=false;question=0;page=0;overview=false;boardKey='';pageStarts=[0];elapsedMs=0;startedAt=mode===2?performance.now():null;revealed.clear();render();message('本轮题序已更新。');
 };
 render();
 </script></body></html>

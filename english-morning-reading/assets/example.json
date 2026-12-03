@@ -152,5 +152,9 @@
     "/s/  https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=78s",
     "/e/  https://www.youtube.com/watch?v=vzaY6tkqhjg&t=115s",
     "/d/  https://www.youtube.com/watch?v=YG1-7V2rlZQ&t=6s"
-  ]
+  ],
+  "dictation": {
+    "repeats": 2,
+    "writingSeconds": 15
+  }
 }

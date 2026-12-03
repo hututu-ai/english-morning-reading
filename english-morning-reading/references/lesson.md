@@ -25,3 +25,5 @@ python3 scripts/build_lesson.py lesson.json lesson.html --align-model model_quan
 groups 中显式提供的 clip 和 credit 优先。构建器可自动匹配 assets/phonemes/catalog.json 内的七个真人分音，其他音素需提供对应录音。示例中 rain 与 said 用来对比同一个 ai 的不同发音。整词、句子与报号用英式 Emma；分音为美式真人示范，出处位于成品的教师设置。
 
 prompt 取 english 或 both，控制听写时是否同时写出中文意思。quiz 为 false 的教学卡不进入检测。答案默认折起。支持逐题收放、整页或全班核对、全览、单题放大和相邻题切换。默写按字号和窗口实际可用空间分页。
+
+课时可设置 dictation，例如 `"dictation": {"repeats": 2, "writingSeconds": 15}`。遍数可选 1、2、3，书写时间可选 5、10、15、20、30 秒。老师当堂仍可在「教师设置」调整。

@@ -5,6 +5,8 @@ import hashlib
 import json
 import math
 import os
+import shutil
+import subprocess
 from pathlib import Path
 import tempfile
 import sys
@@ -14,10 +16,24 @@ FORMATS = {".wav": "audio/wav", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg
 
 
 def validate(data):
-    if not isinstance(data.get("title"), str) or not data["title"].strip() or not data.get("items"):
+    if not isinstance(data, dict) or not isinstance(data.get("title"), str) or not data["title"].strip():
+        raise ValueError("请填写课程名称 title")
+    if not isinstance(data.get("items"), list) or not data["items"]:
         raise ValueError("需要课名与至少一条教学材料")
+    settings = data.get("dictation", {})
+    if not isinstance(settings, dict):
+        raise ValueError("dictation 必须使用对象格式")
+    for key, options in {"repeats": (1, 2, 3), "writingSeconds": (5, 10, 15, 20, 30)}.items():
+        if key in settings and (type(settings[key]) is not int or settings[key] not in options):
+            raise ValueError(f"听写设置 {key} 请从 {options} 选择整数")
+    if not isinstance(data.get("numbers", {}), dict):
+        raise ValueError("numbers 应使用题号到录音路径的对应表")
     ids = set()
     for entry in data["items"]:
+        if not isinstance(entry, dict):
+            raise ValueError("items 每项都需填写 id、en 和 zh")
+        if "quiz" in entry and type(entry["quiz"]) is not bool:
+            raise ValueError("quiz 请填写 true 或 false")
         for key in ("id", "en", "zh"):
             if not isinstance(entry.get(key), str) or not entry[key].strip():
                 raise ValueError(f"缺少有效的 {key}")
@@ -41,7 +57,11 @@ def validate(data):
             raise ValueError(f"{ident} 重音标注越界")
         if entry.get("syllables") and "".join(entry["syllables"]) != word:
             raise ValueError(f"{ident} 音节与原拼写不一致")
-        if entry.get("phrases") and " ".join(x[0] for x in entry["phrases"]).split() != word.split():
+        phrases = entry.get("phrases", [])
+        if not isinstance(phrases, list) or any(not isinstance(pair, list) or len(pair) != 2 or
+                not all(isinstance(part, str) and part.strip() for part in pair) for pair in phrases):
+            raise ValueError(f"{ident} 每个意群需要英文片段和中文释义")
+        if phrases and " ".join(x[0] for x in phrases).split() != word.split():
             raise ValueError(f"{ident} 意群与原句不一致")
         syllables = entry.get("syllables", [])
         beats = entry.get("syllableCues", [])
@@ -67,6 +87,7 @@ class Assets:
         self.voice = voice
         self.media = {}
         self.pipeline = None
+        self.ffmpeg = shutil.which("ffmpeg")
 
     def synthesize(self, words):
         import numpy as np
@@ -104,6 +125,20 @@ class Assets:
             raise ValueError(f"无法使用的音频 {path.name}")
         key = hashlib.sha256(payload).hexdigest()
         if key not in self.media:
+            header_ok = {
+                ".wav": payload[:4] in (b"RIFF", b"RF64") and payload[8:12] == b"WAVE",
+                ".mp3": payload.startswith(b"ID3") or (len(payload) > 2 and payload[0] == 255 and payload[1] & 224 == 224),
+                ".m4a": payload[4:8] == b"ftyp",
+                ".ogg": payload.startswith(b"OggS"),
+            }
+            if not header_ok[ext]:
+                raise ValueError(f"录音格式与扩展名不符，请重新导出 {path.name}")
+            if self.ffmpeg:
+                result = subprocess.run([self.ffmpeg, "-v", "error", "-xerror", "-nostdin", "-i", str(path),
+                                         "-map", "0:a:0", "-f", "null", "-"],
+                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                if result.returncode:
+                    raise ValueError(f"录音解码失败，请重新导出 {path.name}")
             self.media[key] = "data:" + FORMATS[ext] + ";base64," + base64.b64encode(payload).decode()
         return key
 
@@ -114,7 +149,7 @@ def build(args):
     validate(data)
     assets = Assets(source, args.voice if args.kokoro else None)
     bank_path = ROOT / "assets/phonemes/catalog.json"
-    bank = json.loads(bank_path.read_text()) if bank_path.is_file() else {}
+    bank = json.loads(bank_path.read_text(encoding="utf-8")) if bank_path.is_file() else {}
     missing = []
     aligner = None
     if args.align_model:
@@ -149,7 +184,12 @@ def build(args):
             group["clip"] = assets.media_id(group.get("clip"))
     numbers = {}
     for n in range(1, 1 + sum(bool(e.get("quiz", True)) for e in data["items"])):
-        numbers[str(n)] = assets.media_id(data.get("numbers", {}).get(str(n)), f"Number {n}.")
+        number_audio = data.get("numbers", {}).get(str(n))
+        if not number_audio and not args.kokoro and data.get("accent", "en-GB") == "en-GB":
+            builtin = ROOT / f"assets/example-audio/number-{n}.mp3"
+            if builtin.is_file():
+                number_audio = str(builtin)
+        numbers[str(n)] = assets.media_id(number_audio, f"Number {n}.")
         if not numbers[str(n)]:
             missing.append(f"报号 {n}")
     if missing and not args.preview:
