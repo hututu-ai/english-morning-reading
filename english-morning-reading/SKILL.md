@@ -10,7 +10,7 @@ description: Turn English textbook pages, word lists, sentences or review sheets
 1. 读取原材料及已有课件。按指定年级、时长、口音挑选重点。保留原文、词性和语境义。列出辨认不清的条目。未指定口音时使用英音。AI 补充的迁移词默认排除在听写外。
 2. 阅读 references/lesson.md。按 assets/example.json 编写本次课程 JSON。用一个已知规律串起示范、合读、撤提示试读和句中运用。标出例外。高年级重点放在难词、重音与长句意群。把教师指定的听写遍数和书写秒数写进 dictation，并验证打开课件时的默认值。按录音时长、每题遍数、书写与跟读停顿估算时间，超时先缩减次要词。
 3. 区分独立音素、整词和整句。音素用自录或已获再分发许可的真人示范；构建器可按 sound 匹配自带的七个美式真人音素，也可用教师指定的录音覆盖。标注分音与整词各自的口音。只有整词录音时，写明该词由老师示范拆音。整句以完整音轨生成，按确切时间点绑定高亮。需要对齐新语音时使用 --align-model 和 --align-vocab，见 references/lesson.md。禁止使用字母名、念音标符号或机械定时切字伪装音素示范。
-4. 优先复用老师提供的录音。在有 Kokoro 英语依赖和模型的备课机运行以下命令。没有模型时先尝试取得；可用老师已有的、授权的其他自然录音替代。免费本地合成无需 API key。渲染器只用 Python 标准库；只在需要合成时使用 kokoro、soundfile 及其英语运行依赖。
+4. 优先复用老师提供的录音。在有 Kokoro 英语依赖和模型的备课机运行以下命令。英音课缺少词句录音且备课机没有模型时，可运行 `python3 scripts/prepare_voice.py 配音台.html --lesson lesson.json`。打开生成的备课页，点「配音并制作课件」，下载最终有声 HTML。备课页可保留已设计的拼读分组、提示、题序与已有音频。无需老师开通云服务。只有声课件下载并验证后，才可报告完成；可用老师已有的、授权的其他自然录音替代。免费本地合成无需 API key。渲染器只用 Python 标准库；只在需要合成时使用 kokoro、soundfile 及其英语运行依赖。
    
    python3 scripts/build_lesson.py lesson.json lesson.html --kokoro
    

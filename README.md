@@ -10,6 +10,19 @@
 
 想看一整堂复习课，可以下载 [25 题复习课](examples/review-25.html)。两份示例都已内置音频，直接使用无需安装 Skill、Python 或语音模型。
 
+## 用自己的词表，免登录做有声课件
+
+1. 下载 [免登录配音台 HTML](https://github.com/hututu-ai/english-morning-reading/raw/refs/heads/main/examples/prepare-voice.html)，保存到备课电脑，用 Chrome 或 Edge 打开。
+2. 粘贴「英文 | 中文」，每行一项，也可以直接从 Excel 复制英文、中文两列。单词、短语、整句都可以。
+3. 点 **配音并制作课件**。首次遇到新词句时，浏览器需要联网从 jsDelivr 和 Hugging Face 下载程序、英音模型及音色，之后在备课电脑上生成声音。无需登录、密钥或 Colab。重复使用同一浏览器和配音页，可以复用已缓存的录音；清理浏览器数据会清除缓存。
+4. 点 **下载有声课件**，把下载的课堂 HTML 拷到教室，断网也能播放。新填的词句提供整词或整句范读。需要系统的自然拼读教学时，可以用下面的助手备课流程，为材料添加字母分组、真人音素和试读安排。
+
+```text
+rain | 雨
+playground | 操场
+We meet in the playground after lunch. | 午饭后我们在操场见面。
+```
+
 ## 想用自己的教材？第一次这样安装
 
 打开一个能读写本地文件、支持 Skills 的 AI 助手（例如 Codex），新建一个备课项目，再把下面整段话发给它。普通网页聊天窗口若没有文件操作能力，可以先使用上面的体验课。

@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>英语早读 · 免登录配音台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6ec;color:#182016;font:17px/1.6 system-ui,sans-serif}main{max-width:810px;margin:4vh auto;padding:clamp(18px,4vw,40px);background:white;border:2px solid;border-radius:9px;box-shadow:5px 5px #182016}h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:0 0 20px}label{display:block;font-weight:700;margin:16px 0 5px}input,textarea,button,a{font:inherit}input,textarea{padding:10px;width:100%;border:1.5px solid;border-radius:5px}textarea{resize:vertical;min-height:145px}button,#download{display:inline-block;cursor:pointer;color:#182016;background:#c7e97a;border:2px solid;border-radius:5px;padding:8px 16px;font-weight:700;margin:10px 8px 0 0}button:disabled{opacity:.65}#download{background:white}small{color:#475046}#state{white-space:pre-line}[hidden]{display:none!important}
+</style><main><h1>英语早读 · 免登录配音台</h1><label for="title">课名</label><input id="title" value="我的英语早读"><section id="entry"><label for="words">我的词表</label><textarea id="words" spellcheck="false" placeholder="rain | 雨&#10;The little rabbit is under the table. | 小兔子在桌子下面。"></textarea><small>每行一项，用竖线分隔英文和中文。也可以从表格复制英中两列。</small></section><p id="brief"></p><small>新词句由这台电脑生成 Emma 英音。首次使用需联网下载模型和语音资源，建议用电脑 Chrome 或 Edge。已配好的课件可以离线播放。</small><div><button id="make">配音并制作课件</button><a id="download" hidden>下载有声课件</a></div><p id="state" role="status" aria-live="polite"></p></main>
+<script type="application/json" id="data">__VOICE_DATA__</script><script type="module">
+const {bank,lesson,player}=JSON.parse(document.querySelector('#data').textContent);
+const $=id=>document.getElementById(id);
+const status=text=>{$('state').textContent=text};
+const library=new Map(bank.items.map(item=>[item.en,item]));
+if(lesson){$('title').value=lesson.title;$('entry').hidden=true;$('brief').textContent='本课共 '+lesson.items.length+' 张教学卡。已配的录音和拼读标注会随课件保留。'}
+else{$('brief').textContent='已有录音会直接复用，只给缺少的词句配音。'}
+let engine, savedUrl, cache;
+async function audioCache(){
+  if(!cache){cache=new Promise(resolve=>{
+    try{const req=indexedDB.open('english-morning-reading-voice-v1',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('clips');
+      req.onsuccess=()=>resolve(req.result);req.onerror=req.onblocked=()=>resolve(null);
+    }catch{resolve(null)}
+  });}return cache;
+}
+async function stored(key,value){
+  const db=await audioCache();if(!db)return;
+  return new Promise(resolve=>{try{const tx=db.transaction('clips',value?'readwrite':'readonly');
+    const store=tx.objectStore('clips'),req=value?store.put(value,key):store.get(key);
+    tx.oncomplete=()=>resolve(req.result);tx.onabort=tx.onerror=()=>resolve();
+  }catch{resolve()}});
+}
+function toData(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('读取生成的音频失败'));reader.readAsDataURL(blob)});}
+function freshLesson(){
+  const items=$('words').value.trim().split(/\r?\n/).filter(s=>s.trim()).map((row,i)=>{
+    const at=row.search(/[|｜\t]/),en=row.slice(0,at).trim(),zh=row.slice(at+1).trim();
+    if(at<1||!en||!zh)throw Error('第 '+(i+1)+' 行请填「英文 | 中文」。');
+    const known=library.get(en);
+    // Keep phonics and cues on familiar entries, but do not guess the reading of a homograph.
+    const item=known&&known.zh===zh?{...known}:{};
+    delete item.target;
+    return {...item,id:'w'+i,en,zh,quiz:true,kind:item.kind||(/[.!?]$/.test(en)?'sentence':en.includes(' ')?'phrase':'word')};
+  });
+  if(!items.length)throw Error('请先填入英中词表。');
+  return {items,numbers:{},media:{},accent:'en-GB',dictation:{repeats:2,writingSeconds:15}};
+}
+async function render(){
+  const d=lesson?structuredClone(lesson):freshLesson();
+  d.title=$('title').value.trim()||'我的英语早读';d.preview=false;
+  const media={};let reused=0,generated=0;
+  const tasks=d.items.filter(e=>e.quiz!==false).length;
+  let completed=0;const total=d.items.length+tasks;
+  async function resolveClip(original,text){
+    const known=original&&(d.media[original]||bank.media[original]);
+    if(known){media[original]=known;reused++;return original;}
+    const key=JSON.stringify(['kokoro-1.2.1','bf_emma',1,text]);
+    let wav=media[key]||await stored(key);
+    if(wav){reused++}else{
+      if(!engine){
+        status('正在载入英音模型，首次下载可能需要几分钟。请保持页面打开。');
+        const {KokoroTTS}=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js');
+        engine=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{device:'wasm',dtype:'q8',
+          progress_callback:p=>{if(p.status==='progress'&&p.file?.endsWith('.onnx')&&p.total)status('正在下载英音模型 '+Math.round(100*p.loaded/p.total)+'%');}});
+      }
+      status('正在配音 '+(completed+1)+' / '+total+' · '+text);
+      const sound=await engine.generate(text,{voice:'bf_emma'});
+      if(!sound.audio?.length||!sound.audio.some(n=>Math.abs(n)>.0001))throw Error('这条录音为空，请重试。');
+      wav=await toData(sound.toBlob());await stored(key,wav);generated++;
+    }
+    media[key]=wav;return key;
+  }
+  for(const item of d.items){
+    const match=library.get(item.en);
+    const existing=item.audio||(match&&match.zh===item.zh?match.audio:null);
+    item.audio=await resolveClip(existing,item.en);completed++;
+    if(!existing||(item.cueAudioHash&&item.audio!==item.cueAudioHash)){delete item.cues;delete item.syllableCues;delete item.cueAudioHash;}
+    for(const group of item.groups||[]){if(group.clip)media[group.clip]=d.media[group.clip]||bank.media[group.clip];}
+  }
+  for(let n=1;n<=tasks;n++){d.numbers[n]=await resolveClip(d.numbers[n]||bank.numbers[n],'Number '+n+'.');completed++;}
+  d.audioCredits=[...new Set([...(d.audioCredits||[]),...bank.audioCredits,'新增词句配音：Kokoro · Emma 英音，在备课设备上生成。'])];
+  d.media=media;
+  const html=player.replace('__LESSON_JSON__',()=>JSON.stringify(d).replaceAll('<','\\u003c'));
+  savedUrl=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  const link=$('download');link.href=savedUrl;link.download=d.title.replace(/[\\/:*?"<>|]/g,'-')+'.html';link.hidden=false;
+  status('课件已就绪。复用 '+reused+' 段，新增 '+generated+' 段。下载后即可带到教室。');
+}
+function clearDownload(){if(savedUrl){URL.revokeObjectURL(savedUrl);savedUrl=null;}$('download').hidden=true;}
+$('title').oninput=$('words').oninput=clearDownload;
+$('make').onclick=async()=>{clearDownload();status('正在检查已有录音…');for(const id of ['title','words','make'])$(id).disabled=true;
+  try{await render()}catch(e){status('暂未生成课件。'+e.message+'\n若正在载入语音资源，请检查备课电脑是否能访问模型下载站，再点一次。')}
+  finally{for(const id of ['title','words','make'])$(id).disabled=false;}
+};
+</script></html>
